@@ -5,7 +5,31 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Snake - Mustir Games</title>
+.mobile-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin: 20px auto;
+}
 
+.mobile-controls div {
+    display: flex;
+    gap: 12px;
+}
+
+.mobile-controls button {
+    width: 65px;
+    height: 55px;
+    border: none;
+    border-radius: 12px;
+    background: #39e879;
+    color: #06110a;
+    font-size: 25px;
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: manipulation;
+}
 <style>
 * {
     box-sizing: border-box;
@@ -177,21 +201,7 @@ function createFood() {
     } while (
         snake.some(
             part =>
-                part.x === food.x &&
-                part.y === food.y
-        )
-    );
-}
-
-function changeDirection(newDirection) {
-
-    if (!gameRunning) return;
-
-    if (
-        newDirection.x === -direction.x &&
-        newDirection.y === -direction.y
-    ) {
-        return;
+              function changeDirection
     }
 
     nextDirection = newDirection;
@@ -363,14 +373,33 @@ document.addEventListener("keydown", function(event) {
 document
     .getElementById("restart")
     .addEventListener("click", startGame);
+// Telefon dokunmatik kontrolleri
+document.querySelectorAll(".mobile-controls button").forEach(button => {
+    button.addEventListener("click", function() {
+        const directions = {
+            up: { x: 0, y: -1 },
+            down: { x: 0, y: 1 },
+            left: { x: -1, y: 0 },
+            right: { x: 1, y: 0 }
+        };
 
+        changeDirection(directions[this.dataset.direction]);
+    });
+});
 
 // Oyunu başlat
 
 startGame();
 
 </script>
-
+<div class="mobile-controls">
+    <button onclick="changeDirection('up')">⬆️</button>
+    <div>
+        <button onclick="changeDirection('left')">⬅️</button>
+        <button onclick="changeDirection('down')">⬇️</button>
+        <button onclick="changeDirection('right')">➡️</button>
+    </div>
+</div>
 </body>
 </html>
 ```
