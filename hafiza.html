@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hafıza Oyunu - Mustir Games</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #06110a;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+h1 {
+    color: #39e879;
+    margin: 28px 0 10px;
+}
+
+.info {
+    color: #b8c8bd;
+    margin: 18px;
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+.game {
+    width: min(420px, 94%);
+    margin: 20px auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.card {
+    aspect-ratio: 1;
+    background: #12351f;
+    border: 2px solid #237b43;
+    border-radius: 12px;
+    font-size: 34px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: .2s;
+    user-select: none;
+}
+
+.card:hover {
+    background: #19502d;
+}
+
+.card.open, .card.matched {
+    background: #39e879;
+    color: #06110a;
+    border-color: #39e879;
+}
+
+.card.matched {
+    opacity: .65;
+    cursor: default;
+}
+
+button {
+    background: #39e879;
+    color: #06110a;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 22px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 12px;
+}
+
+a {
+    display: block;
+    color: #39e879;
+    text-decoration: none;
+    margin: 20px;
+}
+
+#message {
+    color: #39e879;
+    font-weight: bold;
+    min-height: 24px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🧠 Hafıza Oyunu</h1>
+
+<div class="info">
+    <span>Hamle: <b id="moves">0</b></span>
+    <span>Süre: <b id="time">0</b> sn</span>
+    <span>Eşleşme: <b id="pairs">0/8</b></span>
+</div>
+
+<div class="game" id="game"></div>
+
+<div id="message"></div>
+
+<button onclick="startGame()">Yeniden Başlat</button>
+
+<a href="index.html">← Ana Sayfaya Dön</a>
+
+<script>
+const emojis = ["🐱","🐶","🦊","🐼","🦁","🐸","🐵","🐰"];
+
+let cards = [];
+let first = null;
+let second = null;
+let locked = false;
+let moves = 0;
+let pairs = 0;
+let seconds = 0;
+let timer = null;
+let started = false;
+
+const game = document.getElementById("game");
+
+function startGame() {
+    clearInterval(timer);
+
+    cards = [...emojis, ...emojis]
+        .sort(() => Math.random() - 0.5);
+
+    first = null;
+    second = null;
+    locked = false;
+    moves = 0;
+    pairs = 0;
+    seconds = 0;
+    started = false;
+
+    document.getElementById("moves").textContent = 0;
+    document.getElementById("pairs").textContent = "0/8";
+    document.getElementById("time").textContent = 0;
+    document.getElementById("message").textContent = "";
+
+    game.innerHTML = "";
+
+    cards.forEach((emoji, index) => {
+        const card = document.createElement("div");
+
+        card.className = "card";
+        card.textContent = "?";
+        card.dataset.emoji = emoji;
+
+        card.addEventListener("click", () => flipCard(card));
+
+        game.appendChild(card);
+    });
+}
+
+function flipCard(card) {
+    if (
+        locked ||
+        card.classList.contains("open") ||
+        card.classList.contains("matched")
+    ) return;
+
+    if (!started) {
+        started = true;
+        timer = setInterval(() => {
+            seconds++;
+            document.getElementById("time").textContent = seconds;
+        }, 1000);
+    }
+
+    card.textContent = card.dataset.emoji;
+    card.classList.add("open");
+
+    if (!first) {
+        first = card;
+        return;
+    }
+
+    second = card;
+    moves++;
+
+    document.getElementById("moves").textContent = moves;
+
+    if (first.dataset.emoji === second.dataset.emoji) {
+        first.classList.add("matched");
+        second.classList.add("matched");
+
+        first.classList.remove("open");
+        second.classList.remove("open");
+
+        pairs++;
+        document.getElementById("pairs").textContent = pairs + "/8";
+
+        first = null;
+        second = null;
+
+        if (pairs === 8) {
+            clearInterval(timer);
+            document.getElementById("message").textContent =
+                "🎉 Tebrikler! Oyunu " + moves +
+                " hamlede ve " + seconds + " saniyede bitirdin!";
+        }
+    } else {
+        locked = true;
+
+        setTimeout(() => {
+            first.textContent = "?";
+            second.textContent = "?";
+
+            first.classList.remove("open");
+            second.classList.remove("open");
+
+            first = null;
+            second = null;
+            locked = false;
+        }, 800);
+    }
+}
+
+startGame();
+</script>
+
+</body>
+</html>
